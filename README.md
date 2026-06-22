@@ -1,6 +1,176 @@
-# 🏠 House Price Prediction with Linear Regression
+# 🏠 Guess The Home Price — AI Linear Regression
 
-# 🏠 Linear Regression ile Ev Fiyat Tahmini
+> **TR:** Makine Öğrenmesi ve Doğrusal Regresyon kullanarak ev fiyatı tahmin eden bir yapay zeka projesi.  
+> **EN:** An AI project that predicts house prices using Machine Learning and Linear Regression.
+
+---
+
+## 🌐 Language / Dil
+
+- [🇹🇷 Türkçe](#-türkçe)
+- [🇬🇧 English](#-english)
+
+---
+
+# 🇹🇷 Türkçe
+
+## 📌 Proje Hakkında
+
+Bu proje, **Doğrusal Regresyon (Linear Regression)** algoritması kullanarak ev fiyatlarını tahmin etmeye yönelik geliştirilmiş bir Makine Öğrenmesi uygulamasıdır. Proje; veri ön işleme, özellik mühendisliği, model eğitimi ve model değerlendirme adımlarını kapsayan uçtan uca bir ML iş akışını içermektedir.
+
+---
+
+## ✨ Özellikler
+
+- 📐 **Çoklu Değişken Desteği** — Metrekare, oda sayısı, bina yaşı ve daha fazlası
+- 🏙️ **İlçe / Konum Bilgisi** — Konuma dayalı fiyat tahmini
+- 🌊 **Deniz Manzarası** — Manzara bilgisinin fiyata etkisi
+- 🅿️ **Otopark & Asansör** — Bina özellikleri analizi
+- 🔥 **Isıtma Tipi** — Doğalgaz, merkezi ısıtma vb.
+- 🏢 **Kat Bilgisi** — Daire katının fiyata etkisi
+- 📊 **Çapraz Doğrulama** — `cross_val_score` ile güvenilir model değerlendirmesi
+- 📈 **Performans Metrikleri** — MSE ve R² skorları
+- 🧹 **Özellik Mühendisliği** — Ham veriden anlamlı özellikler üretme
+
+---
+
+## 🛠️ Kullanılan Teknolojiler
+
+| Teknoloji | Açıklama |
+|-----------|----------|
+| ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white) | Ana programlama dili |
+| ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white) | Sayısal hesaplama |
+| ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat&logo=pandas&logoColor=white) | Veri manipülasyonu |
+| ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=flat&logo=scikit-learn&logoColor=white) | ML algoritmaları ve araçları |
+
+---
+
+## 📁 Proje Yapısı
+
+```
+Guess-The-home-price-AI--LinearRegression-/
+│
+├── guess_the_price_home.py   # Ana model dosyası
+├── README.md                 # Proje dokümantasyonu
+└── data/                     # Veri seti klasörü (varsa)
+    └── housing_data.csv
+```
+
+---
+
+## ⚙️ Kurulum
+
+### 1. Repoyu Klonla
+
+```bash
+git clone https://github.com/kullanici-adi/Guess-The-home-price-AI--LinearRegression-.git
+cd Guess-The-home-price-AI--LinearRegression-
+```
+
+### 2. Sanal Ortam Oluştur (Önerilir)
+
+```bash
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# macOS / Linux
+source venv/bin/activate
+```
+
+### 3. Gerekli Kütüphaneleri Yükle
+
+```bash
+pip install numpy pandas scikit-learn
+```
+
+veya requirements dosyasıyla:
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 🚀 Kullanım
+
+```bash
+python guess_the_price_home.py
+```
+
+### 📋 Örnek Girdi Özellikleri
+
+```python
+ev_ozellikleri = {
+    "metrekare"    : 120,        # m²
+    "oda_sayisi"   : 3,          # oda + salon
+    "ilce"         : "Kadıköy",  # konum
+    "bina_yasi"    : 5,          # yıl
+    "kat"          : 4,          # bulunduğu kat
+    "isitma_tipi"  : "dogalgaz", # ısıtma türü
+    "deniz_manzara": 1,          # 1: var, 0: yok
+    "otopark"      : 1,          # 1: var, 0: yok
+    "asansor"      : 1           # 1: var, 0: yok
+}
+```
+
+### 📊 Örnek Çıktı
+
+```
+===========================================
+ EV FİYAT TAHMİN SONUCU
+===========================================
+ Tahmini Fiyat   : 2,450,000 TL
+ R² Skoru        : 0.89
+ MSE             : 12,500,000
+ Cross-Val Skoru : 0.87 (±0.03)
+===========================================
+```
+
+---
+
+## 📈 Model Değerlendirme
+
+| Metrik | Açıklama |
+|--------|----------|
+| **R² Skoru** | Modelin varyansı ne kadar açıkladığını gösterir (1'e yakın = iyi) |
+| **MSE** | Ortalama Kare Hatası — tahmin hatalarının büyüklüğü |
+| **Cross Validation** | K-Fold çapraz doğrulama ile aşırı öğrenme testi |
+
+---
+
+## 🔄 İş Akışı
+
+```
+Ham Veri
+   ↓
+Veri Ön İşleme (Temizlik, Encoding)
+   ↓
+Özellik Mühendisliği
+   ↓
+Train / Test Split (%80 / %20)
+   ↓
+Linear Regression Model Eğitimi
+   ↓
+Cross Validation
+   ↓
+Model Değerlendirme (MSE, R²)
+   ↓
+Fiyat Tahmini
+```
+
+---
+
+## 🤝 Katkıda Bulunma
+
+1. Bu repoyu **fork** edin
+2. Yeni bir dal oluşturun: `git checkout -b feature/yeni-ozellik`
+3. Değişikliklerinizi commit edin: `git commit -m "feat: yeni özellik eklendi"`
+4. Dalınıza push edin: `git push origin feature/yeni-ozellik`
+5. **Pull Request** açın
+
+---
 
 ---
 
@@ -8,272 +178,13 @@
 
 ## 📌 Project Overview
 
-This project predicts house prices using Machine Learning and Linear Regression.
-
-The model analyzes multiple house-related features such as:
-
-* square meters
-* room count
-* district
-* building age
-* floor information
-* heating type
-* sea view
-* parking
-* elevator
-* and more...
-
-The goal of the project is to understand the full Machine Learning workflow from data preprocessing to model evaluation.
+This project is a Machine Learning application built to predict house prices using the **Linear Regression** algorithm. It covers an end-to-end ML workflow including data preprocessing, feature engineering, model training, and model evaluation.
 
 ---
 
-## ⚙️ Technologies Used
-
-* Python
-* Pandas
-* NumPy
-* Scikit-learn
-
----
-
-## 🧹 Data Preprocessing
-
-### Missing Value Handling
-
-* Numerical columns → filled with median
-* Categorical columns → filled with mode
-
-### Outlier Cleaning
-
-Extreme price values were removed using the IQR method.
-
-### Encoding
-
-#### Ordinal Encoding
-
-Used for ordered categories:
-
-* room count
-* heating type
-* tapu type
-
-#### One Hot Encoding
-
-Used for unordered categories:
-
-* district
-* house type
-* facade
-* view
-
----
-
-## 🧠 Feature Engineering
-
-Additional features created:
-
-* `oda_basina_m2`
-* `kat_orani`
-
-These features helped improve model performance.
-
----
-
-## 📊 Model Evaluation
-
-Metrics used:
-
-* RMSE
-* R² Score
-* Cross Validation
-
-### Final Results
-
-| Metric           | Result   |
-| ---------------- | -------- |
-| R² Score         | ~0.96    |
-| Cross Validation | ~0.95    |
-| RMSE             | ~1.4M TL |
-
----
-
-## 🔍 Feature Importance Analysis
-
-The project also analyzes which features affect house prices the most.
-
-Main impactful features:
-
-* district
-* house size
-* duplex
-* sea view
-* building age
-
----
-
-## 🚀 Future Improvements
-
-Possible future upgrades:
-
-* Polynomial Regression
-* Ridge / Lasso Regression
-* Random Forest
-* XGBoost
-* Pipeline structure
-
----
-
-## ▶️ Run Project
-
-Install dependencies:
-
-```bash id="0g7j50"
-pip install pandas numpy scikit-learn
-```
-
-Run project:
-
-```bash id="slh00g"
-python guess_the_price_home.py
-```
-
----
-
-# 🇹🇷 Türkçe
-
-## 📌 Proje Özeti
-
-Bu proje, Machine Learning ve Linear Regression kullanarak ev fiyat tahmini yapmaktadır.
-
-Model şu özellikleri analiz eder:
-
-* metrekare
-* oda sayısı
-* semt
-* bina yaşı
-* kat bilgisi
-* ısıtma tipi
-* deniz manzarası
-* otopark
-* asansör
-* ve daha fazlası...
-
-Projenin amacı veri ön işleme aşamasından model değerlendirmeye kadar tüm Machine Learning sürecini öğrenmektir.
-
----
-
-## ⚙️ Kullanılan Teknolojiler
-
-* Python
-* Pandas
-* NumPy
-* Scikit-learn
-
----
-
-## 🧹 Veri Ön İşleme
-
-### Eksik Veri İşlemleri
-
-* Sayısal sütunlar → median ile dolduruldu
-* Kategorik sütunlar → mode ile dolduruldu
-
-### Outlier Temizleme
-
-Aşırı uç fiyat değerleri IQR yöntemi ile temizlendi.
-
-### Encoding İşlemleri
-
-#### Ordinal Encoding
-
-Sıralama önemli olan kategoriler için:
-
-* oda sayısı
-* ısıtma tipi
-* tapu tipi
-
-#### One Hot Encoding
-
-Sıralama olmayan kategoriler için:
-
-* semt
-* ev tipi
-* cephe
-* manzara
-
----
-
-## 🧠 Feature Engineering
-
-Ek özellikler oluşturuldu:
-
-* `oda_basina_m2`
-* `kat_orani`
-
-Bu özellikler model performansını artırmaya yardımcı oldu.
-
----
-
-## 📊 Model Değerlendirme
-
-Kullanılan metrikler:
-
-* RMSE
-* R² Score
-* Cross Validation
-
-### Final Sonuçlar
-
-| Metrik           | Sonuç    |
-| ---------------- | -------- |
-| R² Score         | ~0.96    |
-| Cross Validation | ~0.95    |
-| RMSE             | ~1.4M TL |
-
----
-
-## 🔍 Feature Importance Analizi
-
-Projede ev fiyatını en çok etkileyen feature’lar analiz edilmiştir.
-
-Öne çıkan feature’lar:
-
-* semt
-* ev büyüklüğü
-* dubleks olması
-* deniz manzarası
-* bina yaşı
-
----
-
-## 🚀 Gelecek Geliştirmeler
-
-İleride eklenebilecek geliştirmeler:
-
-* Polynomial Regression
-* Ridge / Lasso Regression
-* Random Forest
-* XGBoost
-* Pipeline yapısı
-
----
-
-## ▶️ Projeyi Çalıştırma
-
-Gerekli kütüphaneler:
-
-```bash id="yulwkn"
-pip install pandas numpy scikit-learn
-```
-
-Projeyi çalıştır:
-
-```bash id="rjlwm2"
-python guess_the_price_home.py
-```
-
----
-
-# 👨‍💻 Author / Geliştirici
-
-Ahmed Sevindik
+## ✨ Features
+
+- 📐 **Multi-Variable Support** — Square meters, room count, building age, and more
+- 🏙️ **District / Location Info** — Location-based price prediction
+- 🌊 **Sea View** — Impact of view on price
+- 🅿️ **Parking & Elevator** — Building
