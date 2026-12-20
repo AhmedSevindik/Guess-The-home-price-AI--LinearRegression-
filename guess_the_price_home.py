@@ -1,329 +1,60 @@
-import numpy as np
-import pandas as pd
-
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_squared_error, r2_score
-from sklearn.model_selection import (
-    cross_val_score,
-    train_test_split
-)
-
-# ==================================================
-# EV FİYAT TAHMİN MODELİ
-# Linear Regression + Feature Engineering
-# ==================================================
-
-
-# ==================================================
-# VERİ SETİNİ OKUMA
-# ==================================================
-
-df = pd.read_csv(
-    "ev_fiyatlari.csv",
-    sep=";",
-    encoding="utf-8-sig"
-)
-
-
-# ==================================================
-# VERİ SETİ İNCELEME
-# ==================================================
-
-print("\nİlk 5 Satır")
-print(df.head())
-
-print("\nVeri Tipleri")
-print(df.dtypes)
-
-print("\nEksik Veri Kontrolü")
-print(df.isnull().sum())
-
-print("\nBenzersiz Değer Sayıları")
-print(df.nunique())
-
-
-# ==================================================
-# EKSİK VERİ TEMİZLEME
-# ==================================================
-
-numeric_columns = [
-    "metrekare",
-    "dubleks",
-    "bina_yasi",
-    "kat_numarasi",
-    "banyo_sayisi",
-    "balkon_sayisi",
-    "otopark",
-    "asansor",
-    "toplam_kat"
-]
-
-categorical_columns = [
-    "semt",
-    "tip",
-    "oda",
-    "tapu",
-    "isitma",
-    "cephe",
-    "manzara"
-]
-
-
-# Sayısal kolonlar → median
-for column in numeric_columns:
-    df[column] = df[column].fillna(
-        df[column].median()
-    )
-
-
-# Kategorik kolonlar → mode
-for column in categorical_columns:
-    df[column] = df[column].fillna(
-        df[column].mode()[0]
-    )
-
-
-# Label null silme
-df = df.dropna(subset=["fiyat"])
-
-
-# ==================================================
-# OUTLIER TEMİZLEME
-# ==================================================
-
-Q1 = df["fiyat"].quantile(0.25)
-Q3 = df["fiyat"].quantile(0.75)
-
-IQR = Q3 - Q1
-
-lower_limit = Q1 - 1.5 * IQR
-upper_limit = Q3 + 1.5 * IQR
-
-
-df = df[
-    (df["fiyat"] >= lower_limit) &
-    (df["fiyat"] <= upper_limit)
-]
-
-
-# ==================================================
-# KATEGORİK VERİ SAYISALLAŞTIRMA
-# ==================================================
-
-# Sıralı kategoriler
-oda_order = [
-    "1+1",
-    "2+1",
-    "3+1",
-    "4+1",
-    "5+1"
-]
-
-tapu_order = [
-    "arsa_tapusu",
-    "kat_irtifaki",
-    "kat_mulkiyeti"
-]
-
-isitma_order = [
-    "merkezi",
-    "kombi",
-    "yerden_isitma"
-]
-
-
-df["oda"] = df["oda"].map({
-    value: index
-    for index, value in enumerate(oda_order)
-})
-
-df["tapu"] = df["tapu"].map({
-    value: index
-    for index, value in enumerate(tapu_order)
-})
-
-df["isitma"] = df["isitma"].map({
-    value: index
-    for index, value in enumerate(isitma_order)
-})
-
-
-# One Hot Encoding
-df = pd.get_dummies(
-    df,
-    columns=[
-        "semt",
-        "tip",
-        "cephe",
-        "manzara"
-    ],
-    drop_first=True
-)
-
-
-# ==================================================
-# FEATURE ENGINEERING
-# ==================================================
-
-df["oda_basina_m2"] = (
-    df["metrekare"] /
-    (df["oda"] + 1)
-)
-
-df["kat_orani"] = (
-    df["kat_numarasi"] /
-    df["toplam_kat"]
-)
-
-
-# ==================================================
-# FEATURE / LABEL AYIRMA
-# ==================================================
-
-# Log transform
-y = np.log(df["fiyat"])
-
-# Feature
-X = df.drop(columns=["fiyat"])
-
-
-print("\nFeature Sütunları")
-print(X.columns.tolist())
-
-print("\nFeature Boyutu")
-print(X.shape)
-
-
-# ==================================================
-# TRAIN / TEST SPLIT
-# ==================================================
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.20,
-    random_state=42
-)
-
-
-# ==================================================
-# MODEL EĞİTME
-# ==================================================
-
-model = LinearRegression()
-
-model.fit(X_train, y_train)
-
-
-# ==================================================
-# FEATURE IMPORTANCE
-# ==================================================
-
-importance_df = pd.DataFrame({
-    "Feature": X.columns,
-    "Katsayi": model.coef_
-})
-
-importance_df["Mutlak"] = abs(
-    importance_df["Katsayi"]
-)
-
-importance_df = importance_df.sort_values(
-    by="Mutlak",
-    ascending=False
-)
-
-print("\nFeature Importance")
-print(importance_df)
-
-
-# ==================================================
-# TAHMİN
-# ==================================================
-
-y_pred_log = model.predict(X_test)
-
-# Log dönüşünü geri aç
-y_pred = np.exp(y_pred_log)
-
-y_true = np.exp(y_test)
-
-
-# ==================================================
-# MODEL DEĞERLENDİRME
-# ==================================================
-
-rmse = np.sqrt(
-    mean_squared_error(y_true, y_pred)
-)
-
-r2 = r2_score(
-    y_test,
-    y_pred_log
-)
-
-print(f"\nRMSE : {rmse:,.0f} TL")
-print(f"R²   : {r2:.4f}")
-
-
-# ==================================================
-# CROSS VALIDATION
-# ==================================================
-
-scores = cross_val_score(
-    model,
-    X,
-    y,
-    cv=5,
-    scoring="r2"
-)
-
-print("\nCross Validation Scores")
-print(scores)
-
-print("\nCross Validation Ortalama")
-print(scores.mean())
-
-
-# ==================================================
-# HATA ANALİZİ
-# ==================================================
-
-errors = y_true - y_pred
-
-error_df = pd.DataFrame({
-    "Gercek": y_true,
-    "Tahmin": y_pred,
-    "Hata": errors
-})
-
-error_df["Mutlak_Hata"] = abs(
-    error_df["Hata"]
-)
-
-print("\nİlk 20 Tahmin")
-print(error_df.head(20))
-
-print("\nEn Büyük Hatalar")
-print(
-    error_df.sort_values(
-        by="Mutlak_Hata",
-        ascending=False
-    ).head(10)
-)
-
-
-# ==================================================
-# PROBLEMLİ SATIRLAR ANALİZİ
-# ==================================================
-
-problemli_satirlar = [
-    310,
-    952,
-    585,
-    277,
-    551
-]
-
-print("\nProblemli Satırlar")
-print(df.loc[problemli_satirlar])
+"""Command-line training and inference for the house-price experiment."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import joblib
+
+from house_price_model import predict, train
+
+
+def parser():
+    cli = argparse.ArgumentParser(description="Reproducible housing regression experiment (not a valuation service).")
+    commands = cli.add_subparsers(dest="command", required=True)
+    training = commands.add_parser("train", help="Train, evaluate and save local artifacts.")
+    training.add_argument("--data", type=Path, default=Path(__file__).with_name("ev_fiyatlari.csv"))
+    training.add_argument("--output-dir", type=Path, default=Path("artifacts"))
+    inference = commands.add_parser("predict", help="Predict from a JSON feature object.")
+    inference.add_argument("--model", type=Path, required=True)
+    inference.add_argument("--input", type=Path, required=True)
+    inference.add_argument("--trust-local-model", action="store_true",
+                           help="Confirm that this joblib artifact was created by your own trusted training run.")
+    return cli
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        if args.command == "train":
+            if args.output_dir.exists():
+                raise ValueError("Output directory already exists; choose a new directory.")
+            bundle, report, predictions = train(args.data)
+            args.output_dir.mkdir(parents=True, exist_ok=False)
+            joblib.dump(bundle, args.output_dir / "model.joblib")
+            (args.output_dir / "metrics.json").write_text(
+                json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+            )
+            predictions.to_csv(args.output_dir / "predictions.csv", index=False)
+            print(json.dumps(report, indent=2, allow_nan=False))
+            print(f"Artifacts saved to {args.output_dir}")
+        else:
+            if not args.trust_local_model:
+                raise ValueError("Only load a trusted local artifact; --trust-local-model is required.")
+            raw = json.loads(args.input.read_text(encoding="utf-8"))
+            bundle = joblib.load(args.model)
+            price = predict(bundle, raw)
+            print(json.dumps({"predicted_price_tl": round(price, 2),
+                              "model": bundle["model_name"],
+                              "notice": "Dataset experiment; not a property appraisal."}, indent=2))
+        return 0
+    except (ValueError, OSError, KeyError, TypeError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
