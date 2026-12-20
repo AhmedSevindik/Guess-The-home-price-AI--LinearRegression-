@@ -1,0 +1,18 @@
+{
+  "metrekare": 120,
+  "semt": "Kadikoy",
+  "tip": "daire",
+  "oda": "3+1",
+  "tapu": "kat_mulkiyeti",
+  "dubleks": 0,
+  "bina_yasi": 5,
+  "kat_numarasi": 4,
+  "toplam_kat": 8,
+  "banyo_sayisi": 2,
+  "balkon_sayisi": 1,
+  "otopark": 1,
+  "asansor": 1,
+  "isitma": "kombi",
+  "cephe": "guney",
+  "manzara": "sehir"
+}
